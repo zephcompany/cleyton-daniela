@@ -309,6 +309,8 @@ footer a.credito{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,
   .oferta__txt{text-align:center}.oferta__txt .eyebrow{justify-content:center}
   footer .wrap{justify-content:center;text-align:center}
 }
+/* Delay da VSL: some até o tempo do pitch */
+.esconder{display:none!important}
 </style>
 </head>
 <body>
@@ -336,7 +338,7 @@ footer a.credito{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,
       <div class="hero__rest">
         <p class="lead rv d2">Descubra como começar a recuperar sua autoestima, realizar seus sonhos e voltar a se sentir poderosa, elegante e dona de si enquanto continua cuidando das pessoas que ama.</p>
         <p class="lead rv d2">Porque você merece muito mais do que dar conta de tudo. Você merece sentir prazer em viver!</p>
-        <div class="cta rv d3">
+        <div class="cta rv d3 esconder">
           <a class="btn" href="#oferta"><span class="btn__t">Sim, quero voltar a brilhar!</span><span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
           <div class="selo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Garantia de reembolso de 7 dias</div>
         </div>
@@ -346,6 +348,7 @@ footer a.credito{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,
 </header>
 <script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/1afc7d96-aa50-4bfd-ac1d-afed416105b9/players/6afc692fcc4ed3efbb584b35/v4/player.js", s.async=!0,document.head.appendChild(s); </script>
 
+<div class="esconder" id="resto">
 <div class="benef">
   <div class="wrap">
     <div class="benef__card rv">
@@ -627,6 +630,8 @@ footer a.credito{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,
   </div>
 </section>
 
+</div><!-- /resto -->
+
 <footer>
   <div class="wrap">
     <span>© Consultoria Online de Saúde Mental e Alta Performance Feminina</span>
@@ -635,6 +640,22 @@ footer a.credito{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,
 </footer>
 
 <script>
+// Delay: a oferta e o resto da página aparecem aos 4 minutos de VSL (API do vturb).
+// persist:true faz quem já chegou nos 4 min ver tudo direto ao voltar.
+const DELAY_SEGUNDOS = +new URLSearchParams(location.search).get('delay') || 240; // ?delay=10 só para teste
+(function () {
+  const revela = () => {
+    document.querySelectorAll('.esconder').forEach(el => { el.classList.remove('esconder'); el.style.removeProperty('display'); });
+    requestAnimationFrame(() => { titulos.forEach(quebraLinhas); dispatchEvent(new Event('scroll')); });
+  };
+  // o vturb mexe no style dos elementos escondidos; quando isso acontece, revelamos pelo nosso CSS
+  const mo = new MutationObserver(() => { mo.disconnect(); revela(); });
+  document.querySelectorAll('.esconder').forEach(el => mo.observe(el, { attributes: true, attributeFilter: ['style'] }));
+  const player = document.querySelector('vturb-smartplayer');
+  if (player) player.addEventListener('player:ready', () => player.displayHiddenElements(DELAY_SEGUNDOS, ['.esconder'], { persist: true }));
+  if (/[?&]semdelay\b/.test(location.search)) setTimeout(revela);
+})();
+
 // Link do checkout: cole aqui e todos os botões de compra passam a usar.
 const CHECKOUT_URL = "";
 if (CHECKOUT_URL) document.querySelectorAll('[data-checkout]').forEach(a => a.href = CHECKOUT_URL);
